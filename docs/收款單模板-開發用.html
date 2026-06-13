@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 10mm 12mm; }
+  body { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; font-size: 11pt; color: #111; margin: 0; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: avoid; }
+  h1 { text-align: center; font-size: 19pt; letter-spacing: 4px; margin: 0 0 8px; }
+  .custline { font-size: 11pt; margin-bottom: 4px; }
+  table.main { width: 100%; border-collapse: collapse; }
+  table.main td { border: 1.2px solid #444; padding: 6px 8px; vertical-align: top; }
+  td.lbl { width: 92px; background: #fff; font-weight: 600; }
+  .big { font-size: 12.5pt; font-weight: 700; }
+  .note { line-height: 1.55; }
+  .sig { margin-top: 14px; border-top: 1px solid #999; padding-top: 6px; }
+  .sigline { text-align: right; margin-top: 18px; }
+  .stamp { float: right; width: 150px; height: 92px; border: 2.5px solid #2b4d9b; border-radius: 50%;
+           color: #2b4d9b; font-size: 8.5pt; text-align: center; padding-top: 22px; transform: rotate(-8deg); opacity: .85; }
+  .agent { text-align: right; font-size: 11pt; margin: 6px 2px 14px; }
+  h2.warn { font-size: 14pt; margin: 4px 0 6px; }
+  .warns { line-height: 1.6; font-size: 10pt; }
+  .foot { margin-top: 12px; font-size: 10.5pt; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- 收款單模板（變數以 {{ }} 標示，由系統自訂單/收款資料帶入） -->
+<div class="page">
+<h1>{{公司名稱}}收款單</h1>
+<div class="custline">客戶名稱：{{客戶名稱}}　　TEL: {{客戶電話}}　　收據編號：{{收據編號(年度流水R26-XXXX)}}</div>
+<table class="main">
+<tr><td class="lbl">團號名稱</td><td class="big">{{行程名稱 ← tours.destination/行程全名}}</td></tr>
+<tr><td class="lbl">團號</td><td class="big">單團產品代碼：{{團號或訂單編號 ← tours.group_code / orders.order_no}}</td></tr>
+<tr><td class="lbl">人數</td><td>{{人數 ← Σ order_items.qty}}人</td></tr>
+<tr><td class="lbl">團費</td><td>團費(現金)：如備註說明，刷卡需加{{刷卡手續費%}}手續費</td></tr>
+<tr><td class="lbl">已收</td><td>{{累計已收 ← Σ payments(IN,客戶)}}</td></tr>
+<tr><td class="lbl">訂金</td><td>{{訂金說明 ← 批次訂金×人數，可附註}}</td></tr>
+<tr><td class="lbl">備註說明</td><td class="note">
+【團體版區塊】<br>
+{{行程名稱}}<br><br>
+出發日期：{{出發日期 ← tours.depart_date}}<br>
+航空公司：{{航空公司 ← tours.airline}}<br><br>
+行程網址：<br>{{行程網址 ← tours.itinerary_url}}<br><br>
+▣ 現金價：{{原價}} − {{優惠}}優惠 = {{折後價}}/人<br>
+▣ 訂金：{{每人訂金}}/人<br><br>
+【機票版區塊（擇一顯示）】<br>
+出發日期：{{出發日期}}<br>
+去程{{去程航班}}（{{去程時刻}}）<br>
+回程{{回程航班}}（{{回程時刻}}）<br>
+票價：{{票價組成}}/人<br>
+◆ {{票務條款，多行，可於模板維護介面編輯}}
+<div class="sig">
+** 收到款項 {{本次收款金額 ← payments.amount}} /元整，以下公司用印以表示收到款項
+<div class="stamp">{{公司用印區：套印 docs/六千金印章-去背.png，建議寬約 165px、旋轉 -7deg、透明度 .92}}</div>
+<div class="sigline">收款人：＿＿＿＿＿＿＿＿＿＿＿＿</div>
+</div>
+</td></tr>
+<tr><td class="lbl">本次收款</td><td class="big">款項　{{本次收款金額}}　/ 元整</td></tr>
+</table>
+<div class="agent">承辦業務：{{承辦業務 ← staff.name}}　TEL: {{業務電話}}</div>
+<h2 class="warn">注意事項：</h2>
+<div class="warns">{{注意事項文案：依團體/機票/自由行類型自動選用對應版本，可於模板維護介面編輯}}</div>
+<div class="foot">
+※請儘快簽名確認回傳，以便作業＜簽回視同保證付訂＞※<br>
+＊簽回付訂視同合約：依交通部觀光局93年11月5日觀業字第0930030216號函修正發布＊
+</div>
+</div>
+</body></html>
