@@ -1,0 +1,11 @@
+{
+    "private": true,
+    "type": "module",
+    "comment": "本系統前端為獨立 SPA，位於 frontend/。以下指令委派到 frontend/，可直接用 sail npm run dev 等執行。",
+    "scripts": {
+        "dev": "npm --prefix frontend run dev",
+        "build": "npm --prefix frontend run build",
+        "test": "npm --prefix frontend run test",
+        "install:frontend": "npm --prefix frontend install"
+    }
+}
