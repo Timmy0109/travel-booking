@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+
+# 個資檔（gsheet.xlsx、對帳報告等）絕不進 git
+storage/app/*
+!storage/app/.gitignore

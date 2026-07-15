@@ -1,0 +1,46 @@
+schema: spec-driven
+
+context: |
+  旅遊報名管理系統 v2（travel-booking）：旅遊銷售業者的內部管理系統。
+  向躉售旅行社（雄獅、可樂、kkday…）採購行程後銷售給客戶，管理訂單、金流、出團與客戶。
+  使用者為內部業務（目前僅一人），繁體中文介面，無客戶端登入。
+
+  核心設計原則（v1 因違反此原則而歸零重來，封存於 legacy-v1 分支）：
+  - 「客人報名表」是唯一主表：所有資料填在這張表，其他視圖（對帳/出團/客戶）都從它衍生讀取。
+    畫面以「一張大表、一頁看全、格內直接編輯」為中心，禁止用展開列（expandable row）呈現明細。
+  - 「訂單業務」永遠指旅行社的窗口（LINE 名），不是內部員工。
+  - 完整功能規劃與 12 項已拍板決策見 docs/v2-功能規劃報告.md（含 ERD、區塊拆解、驗收條件）。
+
+  技術棧（不可擅自更換）：
+  - 環境：Docker（Laravel Sail 單容器含 Node），本機不裝 PHP/MySQL/Node，
+    指令一律 sail artisan / sail npm / sail test
+  - 後端：PHP 8.3 + Laravel 11，REST API /api/v1，Sanctum 驗證
+  - 前端：Vue 3（Composition API + <script setup>）+ Vuetify 3 + Pinia + Vue Router，Vite
+  - 資料庫：MySQL 8，utf8mb4_unicode_ci；金額一律 INTEGER（新台幣整數，禁浮點）
+  - 測試：Pest（業務規則 100% 覆蓋，金流規則無測試不實作）；前端關鍵元件 Vitest
+  - 統計圖：Chart.js + vue-chartjs（區塊 6 才安裝）
+
+  慣例：
+  - 程式註解與 commit message 用繁體中文；資料表與欄位名用英文 snake_case
+  - 金額計算全部在後端 Service 層（OrderCalculator），前端只顯示（千分位），不計算
+  - 個資保護：storage/app/*（gsheet.xlsx 等）絕不進 git；護照號碼/圖片加密儲存、
+    列表遮罩、完整值讀取寫 access log
+  - 開發流程：每區塊「提案→使用者核可→實作→驗收→歸檔」，規格未核可不動工；
+    每區塊一條 feature 分支，驗收後併回 main
+  - 遇到問題記錄於 docs/開發問題紀錄.md 並更新 README
+
+  區塊路線圖（依賴順序）：
+  區塊0 骨架 → 區塊1 基礎資料（旅行社+窗口）→ 區塊2 客人報名表主表 → 區塊3 對帳金流
+  → 區塊4 舊資料匯入（gsheet.xlsx）→ 區塊5 衍生視圖（出團/客戶/護照）→ 區塊6 加值（LINE 模板/統計）
+
+rules:
+  proposal:
+    - 用繁體中文撰寫
+    - 必須包含「不做什麼（Non-goals）」段落
+    - 涉及金額計算時必須引用 docs/v2-功能規劃報告.md 的決策編號
+  tasks:
+    - 用繁體中文撰寫
+    - 業務規則的任務必須包含對應的 Pest 測試任務
+  design:
+    - 用繁體中文撰寫
+    - 資料表欄位定義是規格不是建議，變動需回報使用者
