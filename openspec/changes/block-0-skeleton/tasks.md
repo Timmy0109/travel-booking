@@ -21,7 +21,8 @@
 
 ## 4. 文件
 
-- [ ] 4.1 CLAUDE.md 依 v2 改寫（移除 v1 schema，指向 openspec/specs 與 docs/v2-功能規劃報告.md）
+- [x] 4.1 CLAUDE.md 依 v2 改寫（移除 v1 schema，指向 openspec/specs 與 docs/v2-功能規劃報告.md）
+      ※ 2026-07 規格核對時提前完成（純文件、無程式碼）
 - [ ] 4.2 README 重寫：sail 啟動步驟、建帳號、openspec 開發流程
 - [ ] 4.3 docs/開發問題紀錄.md 開「v2 區塊 0」段落記錄實作問題
 
