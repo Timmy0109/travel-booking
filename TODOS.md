@@ -30,6 +30,9 @@
     - 登入頁 `LoginView`
     - 主頁 `HomeView` ／ App bar 導覽
     - **區塊 1 基礎資料設定頁 `BasicDataView`（左右兩欄、相似提示、兩步建檔）** ← 2026-07-26 功能已驗收
+    - **區塊 2 主表 `MasterTableView`（自建 sticky 凍結欄、格內編輯、篩選、取消）＋ `NewOrderDialog`
+      ＋ `EditableCell`／`EntityPickerDialog`／`ExtrasPanel`** ← 功能骨架版，視覺/版面/凍結欄體驗待重做
+    - 清理孤兒 `HomeView.vue`（主表取代後未路由）
     - （後續區塊的頁面持續往此清單追加）
   - 做法：用 claude-design 統一設計語言（色彩、間距、元件樣式、RWD 手機版），再套回 Vue 3 + Vuetify。
   - 鐵律：**重設計只動呈現層，不改 API 契約與 store 邏輯**；既有 Vitest 元件測試保留為回歸網。
