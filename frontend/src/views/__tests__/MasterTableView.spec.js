@@ -1,0 +1,120 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createVuetify } from 'vuetify'
+import * as components from 'vuetify/components'
+import * as directives from 'vuetify/directives'
+import { setActivePinia, createPinia } from 'pinia'
+import MasterTableView from '../MasterTableView.vue'
+import EditableCell from '../../components/EditableCell.vue'
+import { useOrdersStore } from '../../stores/orders'
+import { useBasicDataStore } from '../../stores/basicData'
+
+// jsdom 缺這些瀏覽器 API，Vuetify 掛載需要（沿用 LoginView.spec 慣例）
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+global.matchMedia = global.matchMedia || (() => ({
+  matches: false,
+  addEventListener() {},
+  removeEventListener() {},
+}))
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useRoute: () => ({ query: {} }),
+}))
+
+const vuetify = createVuetify({ components, directives })
+
+// 一列假訂單（含後端 calc；金額由後端算好，前端只顯示）
+function fakeOrder(over = {}) {
+  return {
+    id: 1,
+    order_no: 'TTR26-0001',
+    depart_date: '2026-08-01',
+    destination: '東京',
+    group_code: 'G-1',
+    agency_id: null,
+    agency_contact_id: null,
+    customer_id: 5,
+    workflow_status_id: null,
+    adult_qty: 2,
+    no_bed_qty: 0,
+    infant_qty: 0,
+    adult_sell: 30000,
+    no_bed_sell: 0,
+    infant_sell: 0,
+    adult_net: 25000,
+    no_bed_net: 0,
+    infant_net: 0,
+    status: '已收訂',
+    cancelled: false,
+    notes: '',
+    customer: { id: 5, name: '王小明' },
+    agency: null,
+    agency_contact: null,
+    workflow_status: null,
+    extras: [],
+    calc: { receivable: 60000, payable: 50000, profit: 12345, paid: null, unpaid_balance: null, unpaid_agency: null },
+    ...over,
+  }
+}
+
+// 掛載並備妥 mock store（一列假資料 + stub 全部會被呼叫的 action）
+function setup(orderOver = {}) {
+  const store = useOrdersStore()
+  const basic = useBasicDataStore()
+
+  store.orders = [fakeOrder(orderOver)]
+  store.workflowStatuses = []
+  store.fetchOrders = vi.fn().mockResolvedValue([])
+  store.fetchWorkflowStatuses = vi.fn().mockResolvedValue([])
+  store.patchOrder = vi.fn().mockImplementation((id) => Promise.resolve({ ...store.orders[0], id }))
+  store.cancelOrder = vi.fn().mockResolvedValue(fakeOrder({ cancelled: true }))
+  store.setSort = vi.fn().mockResolvedValue([])
+  store.setFilter = vi.fn().mockResolvedValue([])
+  basic.fetchAgencies = vi.fn().mockResolvedValue([])
+
+  const wrapper = mount(MasterTableView, { global: { plugins: [vuetify] } })
+  return { wrapper, store }
+}
+
+describe('MasterTableView', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('渲染訂單列：顯示 order_no 與千分位金額', async () => {
+    const { wrapper } = setup()
+    await flushPromises()
+
+    const text = wrapper.text()
+    expect(text).toContain('TTR26-0001')
+    expect(text).toContain('12,345') // 利潤加千分位
+  })
+
+  it('觸發某格 EditableCell 的 save → 呼叫 store.patchOrder（帶該列 id）', async () => {
+    const { wrapper, store } = setup()
+    await flushPromises()
+
+    const cells = wrapper.findAllComponents(EditableCell)
+    expect(cells.length).toBeGreaterThan(0)
+    await cells[0].vm.$emit('save', 999)
+    await flushPromises()
+
+    expect(store.patchOrder).toHaveBeenCalled()
+    expect(store.patchOrder.mock.calls[0][0]).toBe(1)
+  })
+
+  it('點取消 → 呼叫 store.cancelOrder(id, true)', async () => {
+    const { wrapper, store } = setup()
+    await flushPromises()
+
+    await wrapper.find('[data-test="cancel-toggle"]').trigger('click')
+    await flushPromises()
+
+    expect(store.cancelOrder).toHaveBeenCalledWith(1, true)
+  })
+})
