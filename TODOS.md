@@ -5,11 +5,13 @@
 
 ## 本輪唯一加進基準的（非延後，屬地基）
 
-- **Approach B — 主表 schema 對真實資料的前置驗證**
+- [x] **Approach B — 主表 schema 對真實資料的前置驗證**（2026-07-26 完成）
   區塊 2 鎖定主表 schema 前，插入輕量「gsheet 欄位對映 dry-run」：把 33 報名欄＋14 對帳欄
   映到提案 schema、跑真實 263 訂單＋281 收付款，產出對照報告。**重用 legacy-v1 `ImportLegacy.php`
   的 xlsx 解析器**，不寫 UI。等於把區塊 4 的「對映」前拉、「寫入 UI」留原位。
-  → 落點：區塊 1 與區塊 2 之間的前置驗收關卡（可視為區塊 1.5）。
+  → **結論見 `docs/區塊1.5-schema驗證結論.md`**：提案 schema 通過（263/281 無損承載、order_no 沿用、
+  利潤公式重現 260/263）；區塊 2／3 待採納細節（transfer_status 真實 4 值、三段金流四欄、匯入容錯）已列。
+  指令 `legacy:validate-schema`＋Pest 8 案留存，區塊 4 匯入重用解析器。
 
 ## P1
 
