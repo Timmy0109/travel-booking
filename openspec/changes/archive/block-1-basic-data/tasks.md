@@ -29,10 +29,11 @@
 
 ## 5. 驗收
 
-- [ ] 5.1 設定頁可新增／改名／刪除旅行社與窗口（**待使用者實機驗收**）
-- [ ] 5.2 打相似名出現防重複提示（**待使用者實機驗收**）
+- [x] 5.1 設定頁可新增／改名／刪除旅行社與窗口（2026-07-26 使用者實機驗收通過）
+- [x] 5.2 打相似名出現防重複提示（2026-07-26 使用者實機驗收通過）
 - [x] 5.3 `sail test`（Pest 43）＋ `sail npm run test`（Vitest 7）＋ `sail npm run build` 全綠；開發 DB 已 migrate
-- [ ] 5.4 使用者驗收後 openspec archive 歸檔（specs/basic-data 併入）
+- [x] 5.4 使用者驗收後 openspec archive 歸檔（specs/basic-data 併入）
+      ※ UI 視覺／版面另列 TODOS.md P2「UI／UX 整體重新設計（claude-design）」，不影響本區塊功能驗收。
 
 ## 備註（給區塊 2）
 - orders 建好後補「被訂單引用禁刪」的參照保護（agencies／agency_contacts）。
