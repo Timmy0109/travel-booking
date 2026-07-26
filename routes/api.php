@@ -3,6 +3,10 @@
 use App\Http\Controllers\Api\V1\AgencyContactController;
 use App\Http\Controllers\Api\V1\AgencyController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\OrderExtraController;
+use App\Http\Controllers\Api\V1\WorkflowStatusController;
 use Illuminate\Support\Facades\Route;
 
 // 所有路由皆掛在 /api/v1 前綴下（見 bootstrap/app.php 的 apiPrefix）。
@@ -34,4 +38,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/agencies/{agency}/contacts', [AgencyContactController::class, 'store']);
     Route::put('/agency-contacts/{agencyContact}', [AgencyContactController::class, 'update']);
     Route::delete('/agency-contacts/{agencyContact}', [AgencyContactController::class, 'destroy']);
+
+    // 區塊 2 主表：訂單（客人報名表主表）
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::patch('/orders/{order}', [OrderController::class, 'update']);
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel']);
+    Route::delete('/orders/{order}', [OrderController::class, 'destroy']);
+
+    // 區塊 2 主表：訂單額外費用/成本明細
+    Route::get('/orders/{order}/extras', [OrderExtraController::class, 'index']);
+    Route::post('/orders/{order}/extras', [OrderExtraController::class, 'store']);
+    Route::put('/order-extras/{orderExtra}', [OrderExtraController::class, 'update']);
+    Route::delete('/order-extras/{orderExtra}', [OrderExtraController::class, 'destroy']);
+
+    // 區塊 2 主表：客人（歸戶相似建議）
+    Route::get('/customers', [CustomerController::class, 'index']);
+    Route::post('/customers', [CustomerController::class, 'store']);
+
+    // 區塊 2 主表：訂單作業流程狀態（可自增下拉選項）
+    Route::get('/workflow-statuses', [WorkflowStatusController::class, 'index']);
+    Route::post('/workflow-statuses', [WorkflowStatusController::class, 'store']);
 });

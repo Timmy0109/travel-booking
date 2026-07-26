@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Agency;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -97,4 +98,18 @@ it('可刪除旅行社', function () {
         ->assertJson(['message' => '已刪除']);
 
     $this->assertDatabaseMissing('agencies', ['id' => $agency->id]);
+});
+
+it('有訂單的旅行社禁刪回 409 且仍在', function () {
+    $this->actingAs(User::factory()->create());
+    $agency = Agency::factory()->create();
+    // 建一筆引用此旅行社的訂單（factory 會自動建 customer）
+    Order::factory()->create(['agency_id' => $agency->id]);
+
+    $this->deleteJson("/api/v1/agencies/{$agency->id}")
+        ->assertStatus(409)
+        ->assertJson(['message' => '此旅行社已有訂單，不可刪除']);
+
+    // 參照保護：旅行社仍在
+    $this->assertDatabaseHas('agencies', ['id' => $agency->id]);
 });

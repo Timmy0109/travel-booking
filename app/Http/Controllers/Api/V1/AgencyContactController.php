@@ -72,9 +72,16 @@ class AgencyContactController extends Controller
 
     /**
      * 刪除窗口。
+     *
+     * 參照保護：若已被任一訂單引用則不可刪除，回 409。
      */
     public function destroy(AgencyContact $agencyContact): JsonResponse
     {
+        // 被訂單引用者禁刪，避免破壞既有訂單的窗口參照
+        if ($agencyContact->orders()->exists()) {
+            return response()->json(['message' => '此窗口已有訂單，不可刪除'], 409);
+        }
+
         $agencyContact->delete();
 
         return response()->json(['message' => '已刪除']);

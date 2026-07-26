@@ -71,9 +71,16 @@ class AgencyController extends Controller
 
     /**
      * 刪除旅行社（DB cascade 會一併刪除其窗口）。
+     *
+     * 參照保護：若已被任一訂單引用則不可刪除，回 409。
      */
     public function destroy(Agency $agency): JsonResponse
     {
+        // 被訂單引用者禁刪，避免破壞既有訂單的旅行社參照
+        if ($agency->orders()->exists()) {
+            return response()->json(['message' => '此旅行社已有訂單，不可刪除'], 409);
+        }
+
         $agency->delete();
 
         return response()->json(['message' => '已刪除']);

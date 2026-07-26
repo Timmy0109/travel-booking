@@ -13,5 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         // 初始登入帳號與對應 staff
         $this->call(UserSeeder::class);
+
+        // 預設訂單作業流程狀態
+        $this->call(WorkflowStatusSeeder::class);
     }
 }

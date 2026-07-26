@@ -2,6 +2,7 @@
 
 use App\Models\Agency;
 use App\Models\AgencyContact;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -100,6 +101,24 @@ it('可刪除窗口', function () {
         ->assertJson(['message' => '已刪除']);
 
     $this->assertDatabaseMissing('agency_contacts', ['id' => $contact->id]);
+});
+
+it('有訂單的窗口禁刪回 409 且仍在', function () {
+    $this->actingAs(User::factory()->create());
+    $agency = Agency::factory()->create();
+    $contact = AgencyContact::factory()->create(['agency_id' => $agency->id]);
+    // 建一筆引用此窗口的訂單（factory 會自動建 customer）
+    Order::factory()->create([
+        'agency_id' => $agency->id,
+        'agency_contact_id' => $contact->id,
+    ]);
+
+    $this->deleteJson("/api/v1/agency-contacts/{$contact->id}")
+        ->assertStatus(409)
+        ->assertJson(['message' => '此窗口已有訂單，不可刪除']);
+
+    // 參照保護：窗口仍在
+    $this->assertDatabaseHas('agency_contacts', ['id' => $contact->id]);
 });
 
 it('刪除旅行社時其窗口一併消失（cascade）', function () {

@@ -33,4 +33,14 @@ class Agency extends Model
     {
         return $this->hasMany(AgencyContact::class);
     }
+
+    /**
+     * 以此旅行社下單的所有訂單（供刪除前的參照保護判斷）。
+     *
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
 }
