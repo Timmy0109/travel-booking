@@ -11,6 +11,7 @@ import EditableCell from '../components/EditableCell.vue'
 import EntityPickerDialog from '../components/EntityPickerDialog.vue'
 import ExtrasPanel from '../components/ExtrasPanel.vue'
 import NewOrderDialog from '../components/NewOrderDialog.vue'
+import { ORDER_STATUSES } from '../constants/order'
 
 const store = useOrdersStore()
 const basic = useBasicDataStore()
@@ -27,10 +28,10 @@ const workflowOptions = computed(() =>
   (workflowStatuses.value || []).map((w) => ({ title: w.name, value: w.id })),
 )
 
-// 狀態（自由字串，後端無固定選項來源）以現有訂單去重當建議；v-combobox 亦可輸入新值。
-const statusOptions = computed(() =>
-  [...new Set((orders.value || []).map((o) => o.status).filter(Boolean))],
-)
+// 狀態：決策 7 固定五階段為基底，併入現有訂單出現過的其他值；combobox 仍可輸入新值。
+const statusOptions = computed(() => [
+  ...new Set([...ORDER_STATUSES, ...(orders.value || []).map((o) => o.status).filter(Boolean)]),
+])
 
 onMounted(async () => {
   try {
@@ -191,6 +192,22 @@ async function onPickerCreate(name) {
   }
 }
 
+// --- 作業流程管理（決策 8：可自增下拉）----------------------------
+const wfDialog = ref(false)
+const wfNewName = ref('')
+async function addWorkflow() {
+  const name = wfNewName.value.trim()
+  if (!name) return
+  try {
+    await store.createWorkflowStatus(name)
+    await store.fetchWorkflowStatuses()
+    wfNewName.value = ''
+    ui.success('已新增作業流程')
+  } catch (e) {
+    ui.error(e?.response?.data?.message || '新增作業流程失敗')
+  }
+}
+
 // --- 新增訂單 ------------------------------------------------------
 const newDialog = ref(false)
 async function onCreated() {
@@ -266,6 +283,9 @@ async function onCreated() {
       />
       <v-btn variant="text" size="small" @click="resetFilters">清除篩選</v-btn>
       <v-spacer />
+      <v-btn variant="tonal" size="small" prepend-icon="mdi-cog" @click="wfDialog = true">
+        作業流程
+      </v-btn>
       <v-btn color="primary" prepend-icon="mdi-plus" data-test="new-order-btn" @click="newDialog = true">
         新增訂單
       </v-btn>
@@ -401,6 +421,34 @@ async function onCreated() {
 
     <!-- 新增訂單彈窗 -->
     <NewOrderDialog v-model="newDialog" @created="onCreated" />
+
+    <!-- 作業流程管理（可自增；視覺日後由 claude-design 重做）-->
+    <v-dialog v-model="wfDialog" max-width="440">
+      <v-card>
+        <v-card-title>作業流程管理</v-card-title>
+        <v-card-text>
+          <v-list density="compact">
+            <v-list-item v-for="w in workflowStatuses" :key="w.id" :title="w.name" />
+            <v-list-item v-if="!workflowStatuses.length" title="（尚無作業流程）" />
+          </v-list>
+          <div class="d-flex ga-2 mt-2 align-center">
+            <v-text-field
+              v-model="wfNewName"
+              label="新增作業流程名稱"
+              density="compact"
+              variant="outlined"
+              hide-details
+              @keyup.enter="addWorkflow"
+            />
+            <v-btn color="primary" :disabled="!wfNewName.trim()" @click="addWorkflow">新增</v-btn>
+          </div>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="wfDialog = false">關閉</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <!-- 歸戶類選擇彈窗（客人／旅行社／窗口共用一個實例）-->
     <EntityPickerDialog

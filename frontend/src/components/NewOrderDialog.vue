@@ -10,6 +10,7 @@ import { useBasicDataStore } from '../stores/basicData'
 import { useUiStore } from '../stores/ui'
 import SimilarNameHint from './SimilarNameHint.vue'
 import EntityPickerDialog from './EntityPickerDialog.vue'
+import { ORDER_STATUSES } from '../constants/order'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -318,7 +319,15 @@ async function submit() {
         <!-- 狀態／作業流程 -->
         <v-row class="mt-1">
           <v-col cols="12" sm="6">
-            <v-text-field v-model="form.status" label="狀態" density="compact" variant="outlined" hide-details />
+            <v-combobox
+              v-model="form.status"
+              :items="ORDER_STATUSES"
+              label="狀態（五階段，亦可自訂）"
+              density="compact"
+              variant="outlined"
+              hide-details
+              clearable
+            />
           </v-col>
           <v-col cols="12" sm="6">
             <v-select
