@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AgencyContactController;
+use App\Http\Controllers\Api\V1\AgencyController;
 use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,4 +22,16 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'me']);
+
+    // 區塊 1 基礎資料：旅行社
+    Route::get('/agencies', [AgencyController::class, 'index']);
+    Route::post('/agencies', [AgencyController::class, 'store']);
+    Route::put('/agencies/{agency}', [AgencyController::class, 'update']);
+    Route::delete('/agencies/{agency}', [AgencyController::class, 'destroy']);
+
+    // 區塊 1 基礎資料：訂單業務窗口
+    Route::get('/agencies/{agency}/contacts', [AgencyContactController::class, 'index']);
+    Route::post('/agencies/{agency}/contacts', [AgencyContactController::class, 'store']);
+    Route::put('/agency-contacts/{agencyContact}', [AgencyContactController::class, 'update']);
+    Route::delete('/agency-contacts/{agencyContact}', [AgencyContactController::class, 'destroy']);
 });

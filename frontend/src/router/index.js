@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/auth'
 const routes = [
   { path: '/', name: 'home', component: () => import('../views/HomeView.vue') },
   { path: '/login', name: 'login', meta: { public: true }, component: () => import('../views/LoginView.vue') },
+  { path: '/settings/basic-data', name: 'basic-data', meta: { requiresAuth: true }, component: () => import('../views/BasicDataView.vue') },
 ]
 
 const router = createRouter({ history: createWebHistory(), routes })

@@ -22,6 +22,7 @@ async function logout() {
   <v-app>
     <v-app-bar v-if="user" color="primary" density="comfortable">
       <v-app-bar-title>旅遊報名管理系統</v-app-bar-title>
+      <v-btn variant="text" :to="{ name: 'basic-data' }">基礎資料</v-btn>
       <v-spacer />
       <span class="mr-3">{{ user.name }}</span>
       <v-btn variant="text" icon="mdi-logout" title="登出" @click="logout" />
