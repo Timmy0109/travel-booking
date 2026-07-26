@@ -207,6 +207,25 @@ async function addWorkflow() {
     ui.error(e?.response?.data?.message || '新增作業流程失敗')
   }
 }
+async function renameWorkflow(w, name) {
+  const trimmed = (name || '').trim()
+  if (!trimmed || trimmed === w.name) return
+  try {
+    await store.updateWorkflowStatus(w.id, { name: trimmed })
+    ui.success('已更新作業流程')
+  } catch (e) {
+    ui.error(e?.response?.data?.message || '更新作業流程失敗')
+  }
+}
+async function removeWorkflow(w) {
+  try {
+    await store.deleteWorkflowStatus(w.id)
+    ui.success('已刪除作業流程')
+  } catch (e) {
+    // 409（使用中禁刪）已由 api 攔截器顯示訊息，此處不重複提示。
+    if (e?.response?.status !== 409) ui.error(e?.response?.data?.message || '刪除作業流程失敗')
+  }
+}
 
 // --- 新增訂單 ------------------------------------------------------
 const newDialog = ref(false)
@@ -428,7 +447,20 @@ async function onCreated() {
         <v-card-title>作業流程管理</v-card-title>
         <v-card-text>
           <v-list density="compact">
-            <v-list-item v-for="w in workflowStatuses" :key="w.id" :title="w.name" />
+            <v-list-item v-for="w in workflowStatuses" :key="w.id">
+              <div class="d-flex align-center ga-2">
+                <div style="flex: 1 1 auto">
+                  <EditableCell :model-value="w.name" type="text" @save="(v) => renameWorkflow(w, v)" />
+                </div>
+                <v-btn
+                  icon="mdi-delete"
+                  size="x-small"
+                  variant="text"
+                  color="error"
+                  @click="removeWorkflow(w)"
+                />
+              </div>
+            </v-list-item>
             <v-list-item v-if="!workflowStatuses.length" title="（尚無作業流程）" />
           </v-list>
           <div class="d-flex ga-2 mt-2 align-center">

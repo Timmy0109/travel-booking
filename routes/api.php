@@ -59,4 +59,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // 區塊 2 主表：訂單作業流程狀態（可自增下拉選項）
     Route::get('/workflow-statuses', [WorkflowStatusController::class, 'index']);
     Route::post('/workflow-statuses', [WorkflowStatusController::class, 'store']);
+    Route::put('/workflow-statuses/{workflowStatus}', [WorkflowStatusController::class, 'update']);
+    Route::delete('/workflow-statuses/{workflowStatus}', [WorkflowStatusController::class, 'destroy']);
 });

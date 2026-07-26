@@ -151,6 +151,20 @@ export const useOrdersStore = defineStore('orders', () => {
     return status
   }
 
+  async function updateWorkflowStatus(id, { name }) {
+    const res = await api.put(`/workflow-statuses/${id}`, { name })
+    const d = res.data
+    const status = d.data ?? d
+    await fetchWorkflowStatuses()
+    return status
+  }
+
+  // 使用中禁刪：後端回 409，交由 lib/api 攔截器顯示訊息，呼叫端 catch 即可。
+  async function deleteWorkflowStatus(id) {
+    await api.delete(`/workflow-statuses/${id}`)
+    await fetchWorkflowStatuses()
+  }
+
   // --- 篩選／排序 ---------------------------------------------------
   // 更新後自動重抓，讓主表跟著條件變動。
   async function setFilter(partial) {
@@ -184,6 +198,8 @@ export const useOrdersStore = defineStore('orders', () => {
     createCustomer,
     fetchWorkflowStatuses,
     createWorkflowStatus,
+    updateWorkflowStatus,
+    deleteWorkflowStatus,
     setFilter,
     setSort,
   }
