@@ -44,10 +44,16 @@
 - [x] 8.3 Vitest：EditableCell 即存呼叫 patch、MasterTableView 渲染/取消（17 案綠）
 
 ## 9. 驗收
-- [x] 9.1 `sail test`（Pest 97）＋ Vitest（17）＋ build 全綠；開發 DB 已 migrate＋seed 作業流程
-- [ ] 9.2 實機：建一張單→改格子→加額外費→勾取消，全程不離開主表；計算欄與手算一致（**待使用者**）
-- [ ] 9.3 手機瀏覽器可查詢/捲動（**待使用者**）
-- [ ] 9.4 使用者驗收後 openspec archive 歸檔（order-calculator／master-table 併入 specs/）
+- [x] 9.1 `sail test`（Pest 102）＋ Vitest（17）＋ build 全綠；開發 DB 已 migrate＋seed 作業流程
+- [x] 9.2 實機：建單／格內編輯／額外費／取消／狀態六階段／作業流程 CRUD／出發日 VDateInput 皆通過（2026-07-27 使用者驗收）
+- [x] 9.3 使用者確認整體功能可用、同意收尾（2026-07-27）
+- [x] 9.4 使用者驗收後 openspec archive 歸檔（order-calculator／master-table 併入 specs/）
+
+## 驗收後追加（2026-07-27，功能非視覺）
+- 訂單狀態六選項（+退款中）、預設詢價中、下拉只給固定選項
+- 作業流程 CRUD（新增／改名以按鈕觸發／刪除；使用中禁刪 409）
+- 出發日期改 Vuetify VDateInput（值仍存 YYYY-MM-DD）
+- 純 UI（#1 內嵌 autocomplete、#3 滿版＋格內編輯一致、日期元件視覺）→ TODOS P2 交 claude-design
 
 ## 備註
 - 已收/未收/未付與側滑收款面板、到帳日＝區塊 3（本區塊這些欄回 null 佔位）。
