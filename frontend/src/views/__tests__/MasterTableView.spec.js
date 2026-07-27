@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
+import { VDateInput } from 'vuetify/labs/VDateInput'
 import { setActivePinia, createPinia } from 'pinia'
 import MasterTableView from '../MasterTableView.vue'
 import EditableCell from '../../components/EditableCell.vue'
@@ -26,7 +27,7 @@ vi.mock('vue-router', () => ({
   useRoute: () => ({ query: {} }),
 }))
 
-const vuetify = createVuetify({ components, directives })
+const vuetify = createVuetify({ components: { ...components, VDateInput }, directives })
 
 // 一列假訂單（含後端 calc；金額由後端算好，前端只顯示）
 function fakeOrder(over = {}) {

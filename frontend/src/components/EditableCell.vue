@@ -2,6 +2,7 @@
 // 格內編輯核心：顯示模式點擊即進入就地編輯，Enter/blur 存、Esc 還原。
 // 保持單純好測：不碰 store、不做 API，只 emit save（新值）。
 import { computed, nextTick, ref } from 'vue'
+import { dateToYmd, ymdToDate } from '../utils/date'
 
 const props = defineProps({
   modelValue: { type: [String, Number, null], default: null },
@@ -14,6 +15,7 @@ const emit = defineEmits(['save'])
 
 const editing = ref(false)
 const draft = ref('')
+const dateDraft = ref(null) // date 型用 Date 物件；送出時轉回 YYYY-MM-DD
 const field = ref(null)
 
 // 對齊：number 預設右對齊，其餘左對齊；align 有給則以 align 為準。
@@ -41,14 +43,27 @@ const fieldType = computed(() => {
 
 async function startEdit() {
   if (props.disabled) return
-  draft.value = props.modelValue === null || props.modelValue === undefined
-    ? ''
-    : String(props.modelValue)
+  if (props.type === 'date') {
+    dateDraft.value = ymdToDate(props.modelValue)
+  } else {
+    draft.value = props.modelValue === null || props.modelValue === undefined
+      ? ''
+      : String(props.modelValue)
+  }
   editing.value = true
   await nextTick()
   // v-text-field 的實際 input 需自 ref 內取；autofocus 為輔。
   const el = field.value?.$el?.querySelector?.('input') ?? field.value
   el?.focus?.()
+}
+
+// date 型：選定日期即存（VDateInput v-model 為 Date；轉回 YYYY-MM-DD 字串送出）。
+function onDatePick(val) {
+  if (!editing.value) return
+  editing.value = false
+  const next = dateToYmd(val)
+  const before = props.modelValue || null
+  if (next !== before) emit('save', next)
 }
 
 // 將草稿正規化為要送出的值：number 轉 Number，空字串視為 null。
@@ -86,8 +101,22 @@ function cancel() {
     class="editable-cell"
     :class="[alignClass, { 'is-disabled': disabled }]"
   >
+    <!-- 日期：Vuetify 日曆輸入（顯示 yyyy-mm-dd，值仍存 YYYY-MM-DD 字串）-->
+    <v-date-input
+      v-if="editing && type === 'date'"
+      ref="field"
+      :model-value="dateDraft"
+      input-format="yyyy-mm-dd"
+      density="compact"
+      variant="outlined"
+      hide-details
+      prepend-icon=""
+      prepend-inner-icon="$calendar"
+      @update:model-value="onDatePick"
+      @keydown.esc.prevent="cancel"
+    />
     <v-text-field
-      v-if="editing"
+      v-else-if="editing"
       ref="field"
       v-model="draft"
       :type="fieldType"

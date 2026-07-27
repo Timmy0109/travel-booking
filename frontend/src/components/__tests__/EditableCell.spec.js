@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
+import { VDateInput } from 'vuetify/labs/VDateInput'
 import EditableCell from '../EditableCell.vue'
 
 // jsdom 缺這些瀏覽器 API，Vuetify 掛載需要（沿用 SimilarNameHint.spec.js 的 setup）
@@ -17,7 +18,7 @@ global.matchMedia = global.matchMedia || (() => ({
   removeEventListener() {},
 }))
 
-const vuetify = createVuetify({ components, directives })
+const vuetify = createVuetify({ components: { ...components, VDateInput }, directives })
 
 function mountCell(props) {
   return mount(EditableCell, { props, global: { plugins: [vuetify] } })

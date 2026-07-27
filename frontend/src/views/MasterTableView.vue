@@ -12,6 +12,7 @@ import EntityPickerDialog from '../components/EntityPickerDialog.vue'
 import ExtrasPanel from '../components/ExtrasPanel.vue'
 import NewOrderDialog from '../components/NewOrderDialog.vue'
 import { ORDER_STATUSES } from '../constants/order'
+import { dateToYmd, ymdToDate } from '../utils/date'
 
 const store = useOrdersStore()
 const basic = useBasicDataStore()
@@ -280,25 +281,31 @@ async function onCreated() {
         style="min-width: 160px; max-width: 220px"
         @update:model-value="(v) => store.setFilter({ status: v || [] })"
       />
-      <v-text-field
-        :model-value="filters.date_from"
+      <v-date-input
+        :model-value="ymdToDate(filters.date_from)"
         label="出發日 起"
-        type="date"
+        input-format="yyyy-mm-dd"
         density="compact"
         variant="outlined"
         hide-details
-        style="max-width: 170px"
-        @update:model-value="(v) => store.setFilter({ date_from: v || null })"
+        clearable
+        prepend-icon=""
+        prepend-inner-icon="$calendar"
+        style="max-width: 190px"
+        @update:model-value="(v) => store.setFilter({ date_from: dateToYmd(v) })"
       />
-      <v-text-field
-        :model-value="filters.date_to"
+      <v-date-input
+        :model-value="ymdToDate(filters.date_to)"
         label="出發日 迄"
-        type="date"
+        input-format="yyyy-mm-dd"
         density="compact"
         variant="outlined"
         hide-details
-        style="max-width: 170px"
-        @update:model-value="(v) => store.setFilter({ date_to: v || null })"
+        clearable
+        prepend-icon=""
+        prepend-inner-icon="$calendar"
+        style="max-width: 190px"
+        @update:model-value="(v) => store.setFilter({ date_to: dateToYmd(v) })"
       />
       <v-autocomplete
         :model-value="filters.agency_id"

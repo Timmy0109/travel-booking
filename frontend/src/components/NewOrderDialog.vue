@@ -11,6 +11,7 @@ import { useUiStore } from '../stores/ui'
 import SimilarNameHint from './SimilarNameHint.vue'
 import EntityPickerDialog from './EntityPickerDialog.vue'
 import { ORDER_STATUSES } from '../constants/order'
+import { dateToYmd } from '../utils/date'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -200,7 +201,7 @@ async function submit() {
     return
   }
   const payload = {
-    depart_date: form.depart_date || null,
+    depart_date: form.depart_date ? dateToYmd(form.depart_date) : null,
     destination: form.destination || null,
     group_code: form.group_code || null,
     status: form.status || null,
@@ -285,7 +286,17 @@ async function submit() {
         <!-- 基本欄 -->
         <v-row class="mt-1">
           <v-col cols="12" sm="4">
-            <v-text-field v-model="form.depart_date" label="出發日期" type="date" density="compact" variant="outlined" hide-details />
+            <v-date-input
+              v-model="form.depart_date"
+              label="出發日期"
+              input-format="yyyy-mm-dd"
+              density="compact"
+              variant="outlined"
+              hide-details
+              prepend-icon=""
+              prepend-inner-icon="$calendar"
+              clearable
+            />
           </v-col>
           <v-col cols="12" sm="4">
             <v-text-field v-model="form.destination" label="目的地" density="compact" variant="outlined" hide-details />
