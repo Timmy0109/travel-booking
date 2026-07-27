@@ -207,12 +207,27 @@ async function addWorkflow() {
     ui.error(e?.response?.data?.message || '新增作業流程失敗')
   }
 }
-async function renameWorkflow(w, name) {
-  const trimmed = (name || '').trim()
-  if (!trimmed || trimmed === w.name) return
+// 改名採「按鈕→輸入框→儲存」，不點擊即改，避免誤動。
+const wfEditingId = ref(null)
+const wfEditName = ref('')
+function startEditWorkflow(w) {
+  wfEditingId.value = w.id
+  wfEditName.value = w.name
+}
+function cancelEditWorkflow() {
+  wfEditingId.value = null
+  wfEditName.value = ''
+}
+async function saveEditWorkflow(w) {
+  const trimmed = wfEditName.value.trim()
+  if (!trimmed || trimmed === w.name) {
+    cancelEditWorkflow()
+    return
+  }
   try {
     await store.updateWorkflowStatus(w.id, { name: trimmed })
     ui.success('已更新作業流程')
+    cancelEditWorkflow()
   } catch (e) {
     ui.error(e?.response?.data?.message || '更新作業流程失敗')
   }
@@ -448,17 +463,25 @@ async function onCreated() {
         <v-card-text>
           <v-list density="compact">
             <v-list-item v-for="w in workflowStatuses" :key="w.id">
-              <div class="d-flex align-center ga-2">
-                <div style="flex: 1 1 auto">
-                  <EditableCell :model-value="w.name" type="text" @save="(v) => renameWorkflow(w, v)" />
-                </div>
-                <v-btn
-                  icon="mdi-delete"
-                  size="x-small"
-                  variant="text"
-                  color="error"
-                  @click="removeWorkflow(w)"
+              <!-- 編輯模式：按下編輯鈕後才出現輸入框 -->
+              <div v-if="wfEditingId === w.id" class="d-flex align-center ga-2">
+                <v-text-field
+                  v-model="wfEditName"
+                  density="compact"
+                  variant="outlined"
+                  hide-details
+                  autofocus
+                  @keyup.enter="saveEditWorkflow(w)"
+                  @keyup.esc="cancelEditWorkflow"
                 />
+                <v-btn icon="mdi-check" size="x-small" variant="text" color="primary" @click="saveEditWorkflow(w)" />
+                <v-btn icon="mdi-close" size="x-small" variant="text" @click="cancelEditWorkflow" />
+              </div>
+              <!-- 顯示模式：名稱＋編輯鈕＋刪除鈕 -->
+              <div v-else class="d-flex align-center ga-2">
+                <div style="flex: 1 1 auto">{{ w.name }}</div>
+                <v-btn icon="mdi-pencil" size="x-small" variant="text" @click="startEditWorkflow(w)" />
+                <v-btn icon="mdi-delete" size="x-small" variant="text" color="error" @click="removeWorkflow(w)" />
               </div>
             </v-list-item>
             <v-list-item v-if="!workflowStatuses.length" title="（尚無作業流程）" />

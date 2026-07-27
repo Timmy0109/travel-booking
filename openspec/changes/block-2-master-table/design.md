@@ -16,7 +16,7 @@
 | adult_qty / no_bed_qty / infant_qty | int | 三型人數 |
 | adult_sell / no_bed_sell / infant_sell | int | 三型客報 |
 | adult_net / no_bed_net / infant_net | int | 三型 NET |
-| status | string nullable | 五階段：詢價中/收訂金中/已付訂金/請收尾款/已付尾款（可空） |
+| status | string nullable | 固定選項：詢價中/收訂金中/已付訂金/請收尾款/已付尾款/退款中（可空；2026-07-27 增退款中） |
 | workflow_status_id | FK nullable | 訂單流程（可自增下拉） |
 | cancelled | bool default false | 取消獨立旗標（決策 7） |
 | notes | text nullable | 備註 |
