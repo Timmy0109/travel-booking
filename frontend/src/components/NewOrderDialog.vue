@@ -42,7 +42,7 @@ function emptyForm() {
     depart_date: null,
     destination: '',
     group_code: '',
-    status: '',
+    status: '詢價中',
     workflow_status_id: null,
     adult_qty: 0,
     adult_sell: 0,

@@ -28,10 +28,8 @@ const workflowOptions = computed(() =>
   (workflowStatuses.value || []).map((w) => ({ title: w.name, value: w.id })),
 )
 
-// 狀態：決策 7 固定五階段為基底，併入現有訂單出現過的其他值；combobox 仍可輸入新值。
-const statusOptions = computed(() => [
-  ...new Set([...ORDER_STATUSES, ...(orders.value || []).map((o) => o.status).filter(Boolean)]),
-])
+// 狀態為決策 7 固定清單，下拉只提供固定選項；現有訂單的非標準值仍能在該格 combobox 顯示。
+const statusOptions = computed(() => [...ORDER_STATUSES])
 
 onMounted(async () => {
   try {
