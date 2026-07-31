@@ -113,6 +113,29 @@ function resetFilters() {
   store.setFilter({ status: [], date_from: null, date_to: null, agency_id: null, q: '' })
 }
 
+// --- 出發日期區間（單一 range 日期輸入）--------------------------
+// VDateInput multiple="range" 的 v-model 為 Date 陣列（區間內各日）；取首尾寫回 date_from/date_to。
+function expandRange(from, to) {
+  const out = []
+  const end = new Date(to)
+  for (const d = new Date(from); d <= end; d.setDate(d.getDate() + 1)) out.push(new Date(d))
+  return out
+}
+const dateRangeModel = computed(() => {
+  const { date_from, date_to } = filters.value
+  if (!date_from || !date_to) return []
+  return expandRange(ymdToDate(date_from), ymdToDate(date_to))
+})
+function onDateRange(v) {
+  const arr = (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean).map((d) => new Date(d))
+  if (!arr.length) {
+    store.setFilter({ date_from: null, date_to: null })
+    return
+  }
+  arr.sort((a, b) => a - b)
+  store.setFilter({ date_from: dateToYmd(arr[0]), date_to: dateToYmd(arr[arr.length - 1]) })
+}
+
 // --- 取消／復原（列上即時切換）-----------------------------------
 async function toggleCancel(order) {
   const next = !order.cancelled
@@ -222,28 +245,16 @@ async function onCreated() {
         @update:model-value="(v) => store.setFilter({ status: v || [] })"
       />
       <v-date-input
-        :model-value="ymdToDate(filters.date_from)"
-        label="出發日 起"
-        input-format="yyyy-mm-dd"
+        :model-value="dateRangeModel"
+        multiple="range"
+        label="出發日期區間"
         density="compact"
         hide-details
         clearable
         prepend-icon=""
         prepend-inner-icon="$calendar"
-        style="max-width: 190px"
-        @update:model-value="(v) => store.setFilter({ date_from: dateToYmd(v) })"
-      />
-      <v-date-input
-        :model-value="ymdToDate(filters.date_to)"
-        label="出發日 迄"
-        input-format="yyyy-mm-dd"
-        density="compact"
-        hide-details
-        clearable
-        prepend-icon=""
-        prepend-inner-icon="$calendar"
-        style="max-width: 190px"
-        @update:model-value="(v) => store.setFilter({ date_to: dateToYmd(v) })"
+        style="max-width: 260px"
+        @update:model-value="onDateRange"
       />
       <v-autocomplete
         :model-value="filters.agency_id"

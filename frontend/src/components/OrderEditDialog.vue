@@ -349,7 +349,7 @@ async function toggleCancel() {
   <v-dialog v-model="open" max-width="900" scrollable>
     <v-card v-if="currentOrder">
       <!-- 標題列 -->
-      <v-toolbar color="primary" density="comfortable" class="px-2">
+      <v-toolbar color="primary" height="64" class="px-5">
         <div class="edit-title">
           <div class="edit-title__main">訂單編輯</div>
           <div class="edit-title__sub">
@@ -371,7 +371,7 @@ async function toggleCancel() {
               v-model="form.depart_date"
               label="出發日期"
               input-format="yyyy-mm-dd"
-              density="comfortable"
+              density="outlined"
               hide-details
               prepend-icon=""
               prepend-inner-icon="$calendar"
@@ -434,9 +434,9 @@ async function toggleCancel() {
           </v-col>
         </v-row>
 
-        <!-- 狀態／作業流程 -->
+        <!-- 狀態／作業流程（等寬）-->
         <v-row dense class="mt-1">
-          <v-col cols="12" sm="7">
+          <v-col cols="12" sm="6">
             <v-combobox
               v-model="form.status"
               :items="statusItems"
@@ -445,7 +445,7 @@ async function toggleCancel() {
               clearable
             />
           </v-col>
-          <v-col cols="12" sm="5">
+          <v-col cols="12" sm="6">
             <v-select
               v-model="form.workflow_status_id"
               :items="workflowOptions"
@@ -594,6 +594,14 @@ async function toggleCancel() {
   font-weight: 600;
   color: #1d2530;
   white-space: nowrap;
+}
+/* 去掉 v-table 內建的列分隔線，只保留表頭下一條淡線，避免與 outlined 卡框＋欄位外框三重邊線 */
+.nine-col :deep(td),
+.nine-col :deep(th) {
+  border-bottom: none !important;
+}
+.nine-col :deep(thead th) {
+  border-bottom: 1px solid #eef0f3 !important;
 }
 .edit-footer {
   background: #fafbfc;
