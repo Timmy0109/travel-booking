@@ -465,7 +465,7 @@ async function toggleCancel() {
 
         <!-- 三型 9 欄 -->
         <div class="section-label">人數／客報／NET</div>
-        <v-card variant="outlined" class="pa-0">
+        <v-card variant="outlined" color="grey-darken-1" class="pa-2">
           <v-table density="compact" class="nine-col">
             <thead>
               <tr>
