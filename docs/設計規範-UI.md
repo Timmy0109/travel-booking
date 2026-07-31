@@ -116,3 +116,47 @@ theme: { defaultTheme: 'light', themes: { light: { colors: {
 2. 只改 template／樣式／元件組合；不動 API、store、業務計算。
 3. 邊改邊跑 `./vendor/bin/sail npm run test`／`./vendor/bin/sail npm run build` 保持綠。
 4. 每頁改完可先 commit（沿用「階段性完成即 commit」）；完成後使用者實機驗收（桌機＋手機）再併回 main。
+
+---
+
+## ⭐ 互動模型改版 ＋ 審查修正（2026-07-31 定案；**取代上方 §3 方案乙**）
+
+> 使用者於審查後裁定**採 claude-design 交付的新互動模型**。本節為權威，取代 §3「方案乙」。
+> 據此更新 CLAUDE.md 核心原則 #1。實作前必讀 `docs/設計交付審查報告.md`（落差與風險）。
+
+### 新互動模型（取代「格內編輯」）
+- **主表列唯讀**：顯示重點欄（出發日/訂單編號/客人/旅行社/窗口/團號/目的地/狀態 chip/流程）
+  ＋**應收/應付/利潤摘要（唯讀）**＋**取消快速切換欄**（見修正 #2）。
+- **點任一列**開「**訂單編輯 dialog**」：承載全部欄位＋三型 9 欄＋extras＋取消＋金額。
+  點列必須可鍵盤操作（`role="button"`／`tabindex`／`@keydown.enter`）。
+- **金額一律唯讀、後端算**：dialog 內改欄位/9 欄/extras 皆**本地暫存**，按「儲存」一次送出
+  （欄位/9 欄走 `PATCH /orders/{id}`；extras 走各自端點），完成後以回傳 `order.calc` 更新數字。
+  **過程中不前端算金額、不即時預覽**（A2 定案：**存後更新**，不加後端 preview 端點）。
+- **取消訂單為即時**：點取消/復原立即打 `POST /orders/{id}/cancel` 並更新該列。
+
+### 保留與修正（實作必依，否則會把審查抓到的 bug 種回去）
+1. **保留 vue-router**：app bar 分頁用 `:to`／router-link，勿用原型的 `screen` 變數＋v-tabs 切頁（否則 guard／登入 redirect／深連結全壞）。
+2. **取消（一級旗標）**：主表**保留「取消/復原」快速切換欄**（守 CLAUDE.md 原則 #4，沿用 `cancel-toggle`→`store.cancelOrder`）；dialog 內也可取消。
+3. **新增訂單歸戶**：客人/旅行社/窗口用**內嵌 `v-autocomplete`（打字搜尋既有）＋明確「新增」入口**，
+   **不可用裸 `v-combobox` 現場打新名**（旅行社/窗口後端 `exists` 驗證，須先 `POST` 取 id 再帶入）。
+   窗口清單用 dialog **local ref**，勿共用 `basicData` 全域 `contacts`（避免與基礎資料頁 cross-talk）。相似提示用後端 `GET ?q=`，勿前端土法比對。
+4. **狀態欄/選單用 `v-combobox`** 並併入資料中實際出現過的值（匯入舊資料可能有清單外 status）；勿用固定 `v-select`（吃不下現值、一存洗掉）。
+5. **出發日**沿用**兩個 `VDateInput`（起/迄）**綁 `date_from/date_to`（已註冊）；不新增自製 range 元件。
+6. **建立訂單後 `fetchOrders()` 重抓**（勿只本地 push；否則「新列置頂」不成立、可能不符當前 filter/sort）。
+7. **排序**只白名單欄可點（`depart_date/order_no/destination/group_code/status/cancelled/created_at/updated_at`）；旅行社/窗口/流程/金額欄表頭**不可點**（前端就擋）。
+8. **隱藏已取消**＝前端過濾（後端無參數）；「共 N 筆」與 tfoot 合計一律用**過濾後**清單算。
+9. **筆數統計**（N 位窗口/N 筆訂單/N 筆）：前端用全量 orders 分組算（或後端加 `withCount`）。
+10. **已收/未收欄先隱藏**（後端恆 null；區塊 3 上線＋refund 沖減定案後再開）。
+11. **extras 切換 kind** 要送全欄（`kind+name+amount`；後端全 required）。
+12. **tfoot 合計**為**顯示層彙總**（非計算）；規格註明以免被當「前端算金額」bug（或日後後端 aggregate）。
+13. **ui store**：snackbar 加 icon/timeout（新增/儲存深色、取消 warning、復原 success、409/驗證 error 顯示後端 message）。
+14. **造型**：卡片/dialog 16px 圓角＋柔和兩層陰影、控件 comfortable/10px；主表可局部較密但須與全站協調。
+15. **`github.md` 斷鏈**：README 引用不存在，改指向本檔與 `docs/設計交接-UI重新設計.md`。
+
+### 測試（回歸網，不可掉覆蓋率）
+- `MasterTableView.spec` 原「EditableCell 格內 save→patchOrder」「cancel-toggle→cancelOrder」兩案的**行為改變**：
+  改測「**點列開訂單編輯 dialog**」「**dialog 儲存→patchOrder**」「**列/或 dialog 取消→cancelOrder**」，並為新 `OrderEditDialog` 補測。
+- `EditableCell.vue` 若不再用於主表：其元件與 spec 可保留（供 dialog 內數字欄復用）或移除；勿留死碼假綠。
+
+### 不變的硬約束（重申）
+不改後端 API/回應形狀與 store 方法簽名；金額後端算前端只顯示；**禁展開列**；YYYY-MM-DD；繁中；Vuetify 3.7。

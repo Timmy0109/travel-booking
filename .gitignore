@@ -32,3 +32,7 @@ yarn-error.log
 # 敏感素材／疑似個資（真實資料一律放 storage/app，勿進 docs 版控）
 /docs/*.xlsx
 /docs/六千金印章-去背.png
+
+# 設計工具產物（React runtime 與設計稿，勿進 repo；README/vuetify-app.js 為參考可自行決定是否追蹤）
+/design_handoff_vuetify_ui/support.js
+/design_handoff_vuetify_ui/*.dc.html
