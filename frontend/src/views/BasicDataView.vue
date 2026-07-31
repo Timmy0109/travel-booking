@@ -166,158 +166,233 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container fluid class="py-4">
-    <h2 class="text-h5 mb-4">基礎資料</h2>
-    <v-row>
-      <!-- 左欄：旅行社 -->
-      <v-col cols="12" md="6">
-        <v-card>
-          <v-card-title>旅行社</v-card-title>
-          <v-card-text>
-            <v-text-field
-              v-model="agencyQuery"
-              label="搜尋旅行社"
-              prepend-inner-icon="mdi-magnify"
-              density="compact"
-              clearable
-              hide-details
-              @update:model-value="onAgencySearch"
-            />
-            <SimilarNameHint :query="agencyQuery || ''" :similar="agencySuggest.similar" label-key="name" />
+  <v-container fluid class="py-6">
+    <div class="mx-auto page-wrap">
+      <div class="mb-5">
+        <h2 class="text-h5 font-weight-bold mb-1">基礎資料</h2>
+        <p class="text-body-2 text-medium-emphasis mb-0">
+          管理下單的旅行社與其訂單業務窗口（LINE 名）。
+        </p>
+      </div>
 
-            <div class="d-flex align-center ga-2 mt-4">
+      <v-row>
+        <!-- 左欄：旅行社 -->
+        <v-col cols="12" md="6">
+          <v-card border>
+            <v-card-item>
+              <template #prepend>
+                <v-avatar color="primary" variant="tonal" rounded="lg">
+                  <v-icon icon="mdi-domain" />
+                </v-avatar>
+              </template>
+              <v-card-title class="text-subtitle-1 font-weight-bold">旅行社</v-card-title>
+            </v-card-item>
+
+            <v-card-text class="pt-2">
               <v-text-field
-                v-model="agencyNewName"
-                label="新增旅行社名稱"
-                density="compact"
-                hide-details
-                @update:model-value="onAgencyAddInput"
-                @keyup.enter="addAgency"
-              />
-              <v-btn color="primary" :disabled="!(agencyNewName || '').trim()" @click="addAgency">
-                新增
-              </v-btn>
-            </div>
-            <SimilarNameHint :query="agencyNewName" :similar="agencyAddSuggest" label-key="name" />
-
-            <v-divider class="my-3" />
-
-            <v-list density="compact" nav>
-              <v-list-item
-                v-for="a in filteredAgencies"
-                :key="a.id"
-                :active="a.id === selectedAgencyId"
-                @click="chooseAgency(a)"
-              >
-                <v-text-field
-                  v-if="editingAgencyId === a.id"
-                  v-model="editingAgencyName"
-                  density="compact"
-                  hide-details
-                  autofocus
-                  @click.stop
-                  @keyup.enter="saveAgency(a)"
-                  @keyup.esc="editingAgencyId = null"
-                />
-                <template v-else>
-                  <v-list-item-title>{{ a.name }}</v-list-item-title>
-                  <v-list-item-subtitle v-if="a.note">{{ a.note }}</v-list-item-subtitle>
-                </template>
-
-                <template #append>
-                  <template v-if="editingAgencyId === a.id">
-                    <v-btn icon="mdi-check" size="small" variant="text" @click.stop="saveAgency(a)" />
-                    <v-btn icon="mdi-close" size="small" variant="text" @click.stop="editingAgencyId = null" />
-                  </template>
-                  <template v-else>
-                    <v-btn icon="mdi-pencil" size="small" variant="text" @click.stop="startEditAgency(a)" />
-                    <v-btn icon="mdi-delete" size="small" variant="text" @click.stop="removeAgency(a)" />
-                  </template>
-                </template>
-              </v-list-item>
-              <v-list-item v-if="!filteredAgencies.length">
-                <v-list-item-title class="text-medium-emphasis">尚無旅行社，請於上方新增。</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-card-text>
-        </v-card>
-      </v-col>
-
-      <!-- 右欄：訂單業務窗口 -->
-      <v-col cols="12" md="6">
-        <v-card>
-          <v-card-title>
-            訂單業務窗口
-            <span v-if="selectedAgency" class="text-body-2 text-medium-emphasis">— {{ selectedAgency.name }}</span>
-          </v-card-title>
-          <v-card-text>
-            <template v-if="selectedAgencyId">
-              <v-text-field
-                v-model="contactQuery"
-                label="搜尋窗口（LINE 名）"
+                v-model="agencyQuery"
+                label="搜尋旅行社"
                 prepend-inner-icon="mdi-magnify"
-                density="compact"
                 clearable
                 hide-details
-                @update:model-value="onContactSearch"
+                @update:model-value="onAgencySearch"
               />
-              <SimilarNameHint :query="contactQuery || ''" :similar="contactSuggest.similar" label-key="line_name" />
+              <SimilarNameHint :query="agencyQuery || ''" :similar="agencySuggest.similar" label-key="name" />
 
               <div class="d-flex align-center ga-2 mt-4">
                 <v-text-field
-                  v-model="contactNewName"
-                  label="新增窗口 LINE 名"
-                  density="compact"
+                  v-model="agencyNewName"
+                  label="新增旅行社名稱"
                   hide-details
-                  @update:model-value="onContactAddInput"
-                  @keyup.enter="addContact"
+                  @update:model-value="onAgencyAddInput"
+                  @keyup.enter="addAgency"
                 />
-                <v-btn color="primary" :disabled="!(contactNewName || '').trim()" @click="addContact">
+                <v-btn
+                  color="primary"
+                  size="large"
+                  prepend-icon="mdi-plus"
+                  :disabled="!(agencyNewName || '').trim()"
+                  @click="addAgency"
+                >
                   新增
                 </v-btn>
               </div>
-              <SimilarNameHint :query="contactNewName" :similar="contactAddSuggest" label-key="line_name" />
+              <SimilarNameHint :query="agencyNewName" :similar="agencyAddSuggest" label-key="name" />
 
-              <v-divider class="my-3" />
+              <v-divider class="my-4" />
 
-              <v-list density="compact">
-                <v-list-item v-for="c in filteredContacts" :key="c.id">
+              <v-list class="pa-0" bg-color="transparent">
+                <v-list-item
+                  v-for="a in filteredAgencies"
+                  :key="a.id"
+                  :active="a.id === selectedAgencyId"
+                  active-color="primary"
+                  rounded="lg"
+                  class="mb-1 list-row"
+                  @click="chooseAgency(a)"
+                >
                   <v-text-field
-                    v-if="editingContactId === c.id"
-                    v-model="editingContactName"
+                    v-if="editingAgencyId === a.id"
+                    v-model="editingAgencyName"
                     density="compact"
                     hide-details
                     autofocus
-                    @keyup.enter="saveContact(c)"
-                    @keyup.esc="editingContactId = null"
+                    @click.stop
+                    @keyup.enter="saveAgency(a)"
+                    @keyup.esc="editingAgencyId = null"
                   />
                   <template v-else>
-                    <v-list-item-title>{{ c.line_name }}</v-list-item-title>
-                    <v-list-item-subtitle v-if="c.note">{{ c.note }}</v-list-item-subtitle>
+                    <v-list-item-title>{{ a.name }}</v-list-item-title>
+                    <v-list-item-subtitle v-if="a.note">{{ a.note }}</v-list-item-subtitle>
                   </template>
 
                   <template #append>
-                    <template v-if="editingContactId === c.id">
-                      <v-btn icon="mdi-check" size="small" variant="text" @click="saveContact(c)" />
-                      <v-btn icon="mdi-close" size="small" variant="text" @click="editingContactId = null" />
+                    <template v-if="editingAgencyId === a.id">
+                      <v-btn icon="mdi-check" size="small" variant="text" color="primary" @click.stop="saveAgency(a)" />
+                      <v-btn icon="mdi-close" size="small" variant="text" @click.stop="editingAgencyId = null" />
                     </template>
                     <template v-else>
-                      <v-btn icon="mdi-pencil" size="small" variant="text" @click="startEditContact(c)" />
-                      <v-btn icon="mdi-delete" size="small" variant="text" @click="removeContact(c)" />
+                      <v-btn icon="mdi-pencil" size="small" variant="text" @click.stop="startEditAgency(a)" />
+                      <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click.stop="removeAgency(a)" />
+                      <v-icon icon="mdi-chevron-right" class="text-medium-emphasis ms-1" />
                     </template>
                   </template>
                 </v-list-item>
-                <v-list-item v-if="!filteredContacts.length">
-                  <v-list-item-title class="text-medium-emphasis">此旅行社尚無窗口，請於上方新增。</v-list-item-title>
+
+                <v-list-item v-if="!filteredAgencies.length" class="text-center py-6">
+                  <v-icon icon="mdi-domain" size="32" class="text-disabled mb-2" />
+                  <v-list-item-title class="text-medium-emphasis">尚無旅行社，請於上方新增。</v-list-item-title>
                 </v-list-item>
               </v-list>
-            </template>
-            <v-alert v-else type="info" variant="tonal">
-              請先於左側選擇一家旅行社，以檢視或新增其訂單業務窗口。
-            </v-alert>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+            </v-card-text>
+          </v-card>
+        </v-col>
+
+        <!-- 右欄：訂單業務窗口 -->
+        <v-col cols="12" md="6">
+          <v-card border>
+            <v-card-item>
+              <template #prepend>
+                <v-avatar color="primary" variant="tonal" rounded="lg">
+                  <v-icon icon="mdi-account-tie-outline" />
+                </v-avatar>
+              </template>
+              <v-card-title class="text-subtitle-1 font-weight-bold d-flex align-center flex-wrap">
+                訂單業務窗口
+                <span v-if="selectedAgency" class="text-body-2 text-medium-emphasis ms-1">
+                  — {{ selectedAgency.name }}
+                </span>
+              </v-card-title>
+            </v-card-item>
+
+            <v-card-text class="pt-2">
+              <template v-if="selectedAgencyId">
+                <v-text-field
+                  v-model="contactQuery"
+                  label="搜尋窗口（LINE 名）"
+                  prepend-inner-icon="mdi-magnify"
+                  clearable
+                  hide-details
+                  @update:model-value="onContactSearch"
+                />
+                <SimilarNameHint :query="contactQuery || ''" :similar="contactSuggest.similar" label-key="line_name" />
+
+                <div class="d-flex align-center ga-2 mt-4">
+                  <v-text-field
+                    v-model="contactNewName"
+                    label="新增窗口 LINE 名"
+                    hide-details
+                    @update:model-value="onContactAddInput"
+                    @keyup.enter="addContact"
+                  />
+                  <v-btn
+                    color="primary"
+                    size="large"
+                    prepend-icon="mdi-plus"
+                    :disabled="!(contactNewName || '').trim()"
+                    @click="addContact"
+                  >
+                    新增
+                  </v-btn>
+                </div>
+                <SimilarNameHint :query="contactNewName" :similar="contactAddSuggest" label-key="line_name" />
+
+                <v-divider class="my-4" />
+
+                <v-list class="pa-0" bg-color="transparent">
+                  <v-list-item
+                    v-for="c in filteredContacts"
+                    :key="c.id"
+                    rounded="lg"
+                    class="mb-1 list-row"
+                  >
+                    <template #prepend>
+                      <v-avatar color="primary" variant="tonal" size="36" class="text-subtitle-2">
+                        {{ (c.line_name || '?').slice(0, 1) }}
+                      </v-avatar>
+                    </template>
+
+                    <v-text-field
+                      v-if="editingContactId === c.id"
+                      v-model="editingContactName"
+                      density="compact"
+                      hide-details
+                      autofocus
+                      @keyup.enter="saveContact(c)"
+                      @keyup.esc="editingContactId = null"
+                    />
+                    <template v-else>
+                      <v-list-item-title>{{ c.line_name }}</v-list-item-title>
+                      <v-list-item-subtitle v-if="c.note">{{ c.note }}</v-list-item-subtitle>
+                    </template>
+
+                    <template #append>
+                      <template v-if="editingContactId === c.id">
+                        <v-btn icon="mdi-check" size="small" variant="text" color="primary" @click="saveContact(c)" />
+                        <v-btn icon="mdi-close" size="small" variant="text" @click="editingContactId = null" />
+                      </template>
+                      <template v-else>
+                        <v-btn icon="mdi-pencil" size="small" variant="text" @click="startEditContact(c)" />
+                        <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="removeContact(c)" />
+                      </template>
+                    </template>
+                  </v-list-item>
+
+                  <v-list-item v-if="!filteredContacts.length" class="text-center py-6">
+                    <v-icon icon="mdi-account-tie-outline" size="32" class="text-disabled mb-2" />
+                    <v-list-item-title class="text-medium-emphasis">此旅行社尚無窗口，請於上方新增。</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </template>
+
+              <v-sheet
+                v-else
+                class="d-flex flex-column align-center justify-center text-center py-10 px-4 rounded-lg"
+                color="transparent"
+              >
+                <v-icon icon="mdi-arrow-left-circle-outline" size="36" class="text-disabled mb-3" />
+                <p class="text-body-2 text-medium-emphasis mb-0">
+                  請先於左側選擇一家旅行社，<br />以檢視或新增其訂單業務窗口。
+                </p>
+              </v-sheet>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+    </div>
   </v-container>
 </template>
+
+<style scoped>
+.page-wrap {
+  max-width: 1180px;
+}
+
+/* 選取中的旅行社：淡靛藍底 + 左側主色條，一眼看出目前操作對象 */
+.list-row.v-list-item--active {
+  background-color: #eef0fe;
+}
+.list-row.v-list-item--active::before {
+  opacity: 0;
+}
+</style>
