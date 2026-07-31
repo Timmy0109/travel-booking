@@ -24,9 +24,16 @@
 
 ## P2
 
-- [ ] **UI／UX 整體重新設計（用 claude-design）** — 📐 **規範已定案 2026-07-30**
-  - **設計規範：`docs/設計規範-UI.md`**（P1 靛藍 Indigo ＋ 主表方案乙；含色票/語意色/造型基準/主表 IA/各頁準則）
-    ＋ `docs/設計交接-UI重新設計.md`（頁面元件清單/硬性約束）。視覺草案：見規範文件內 Artifact 連結。
+- [x] **UI／UX 整體重新設計（claude-design）** — ✅ **已落地 2026-07-31（併入 main）**
+  - 落地結果：P1 靛藍換皮；**主表互動模型改版**（唯讀主表＋點列開「訂單編輯」dialog＋批次儲存，
+    取代原格內編輯，見 CLAUDE.md 原則#1 註記與 `docs/設計規範-UI.md`「互動模型改版」節）；
+    新元件 `OrderEditDialog`／`EntityAutocomplete`；`NewOrderDialog` 改內嵌 autocomplete 歸戶；
+    `LoginView`／`BasicDataView` 卡片化；孤兒 `HomeView` 已刪；測試重寫維持綠（Vitest 22／Pest 102／build）。
+  - 審查與定案紀錄：`docs/設計交付審查報告.md`（3 並行審查員）、`docs/設計規範-UI.md`（權威規格）。
+  - **殘留/未做**（可再開）：主表凍結欄（新唯讀窄表未做 sticky）、手機 RWD 細修、基礎資料「N 筆訂單/N 位窗口」統計（後端無 withCount，暫不顯示）、`date-range` labs 行為觀察。
+  - （以下為原規範參考，保留備查）
+  - **設計規範：`docs/設計規範-UI.md`**（P1 靛藍 Indigo；含色票/語意色/造型基準/主表 IA/各頁準則）
+    ＋ `docs/設計交接-UI重新設計.md`（頁面元件清單/硬性約束）。
   - Why：目前各頁 UI 為「功能骨架版」——先求功能正確與測試綠，視覺／版面／互動細節留待專門設計一次到位。
   - 範圍（累積，設計時一併處理，只動呈現層）：
     - 登入頁 `LoginView`
