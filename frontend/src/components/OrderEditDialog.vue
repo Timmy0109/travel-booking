@@ -371,7 +371,7 @@ async function toggleCancel() {
               v-model="form.depart_date"
               label="出發日期"
               input-format="yyyy-mm-dd"
-              density="outlined"
+              density="comfortable"
               hide-details
               prepend-icon=""
               prepend-inner-icon="$calendar"

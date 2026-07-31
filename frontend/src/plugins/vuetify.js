@@ -39,6 +39,8 @@ export default createVuetify({
     VCombobox: { variant: 'outlined', density: 'comfortable' },
     VAutocomplete: { variant: 'outlined', density: 'comfortable' },
     VTextarea: { variant: 'outlined', density: 'comfortable' },
+    // 日期輸入（labs）：與其他欄位一致的 outlined 外框
+    VDateInput: { variant: 'outlined', density: 'comfortable' },
     // 按鈕實心、chip 藥丸
     VBtn: { variant: 'flat' },
     VChip: { rounded: 'pill' },
